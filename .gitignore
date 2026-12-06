@@ -1,0 +1,6 @@
+# Python 运行与编译产物
+__pycache__/
+*.py[cod]
+
+# macOS 元数据
+.DS_Store
