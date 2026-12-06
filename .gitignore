@@ -2,5 +2,9 @@
 __pycache__/
 *.py[cod]
 
+# Herdr 自动生成的类型声明与本机 Space 覆盖配置
+**/gpui-kit.d.ts
+mods/traveler-spaces/places.json
+
 # macOS 元数据
 .DS_Store
