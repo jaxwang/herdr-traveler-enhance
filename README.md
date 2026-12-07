@@ -84,9 +84,10 @@ The installer:
 3. Detects OMP, Codex, and Hermes through their CLIs or existing configuration directories and installs their host bridges.
 4. Does **not** require Herdr App or Traveler on a headless host.
 5. Installs Space rules only when the same machine also has `herdr-app` and `layouts/traveler.json`; otherwise it skips only that client component.
-6. Backs up replaced files to `$HERDR_APP_HOME/backups/traveler-enhance-<timestamp>-<PID>/`.
-7. Merges Codex `hooks.json` without removing existing hooks. Repeated installs do not duplicate the hook.
-8. Enables the Hermes `traveler-enhance` plugin when the Hermes CLI is available.
+6. On that GUI client, adds the root `preview` field to `traveler.json` (pointing to `layouts/traveler.png`) when the upstream layout omits it, so the layout shows a thumbnail in Settings. If the field already exists — including a future upstream fix — it is left untouched. Requires `python3`; skipped otherwise.
+7. Backs up replaced files to `$HERDR_APP_HOME/backups/traveler-enhance-<timestamp>-<PID>/`.
+8. Merges Codex `hooks.json` without removing existing hooks. Repeated installs do not duplicate the hook.
+9. Enables the Hermes `traveler-enhance` plugin when the Hermes CLI is available.
 
 Override installation paths with environment variables when needed:
 

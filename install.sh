@@ -76,6 +76,40 @@ if [ "$CLIENT" -eq 1 ]; then
   backup_file "$APP_HOME/mods/traveler-spaces/main.js" "$BACKUP/mods/traveler-spaces/main.js"
   mkdir -p "$APP_HOME/mods/traveler-spaces"
   cp "$ROOT/mods/traveler-spaces/main.js" "$APP_HOME/mods/traveler-spaces/main.js"
+
+  # 上游 traveler.json 可能漏写根级 preview 字段，导致设置里布局无缩略图。
+  # 仅在缺失且 traveler.png 存在时补上；已有该字段则忽略，兼容上游未来的修复。
+  if [ -n "$PYTHON" ]; then
+    backup_file "$APP_HOME/layouts/traveler.json" "$BACKUP/layouts/traveler.json"
+    "$PYTHON" - "$APP_HOME/layouts/traveler.json" "$APP_HOME/layouts/traveler.png" <<'PY'
+import json, os, sys
+layout, image = sys.argv[1], sys.argv[2]
+try:
+    with open(layout, encoding="utf-8") as f:
+        data = json.load(f)
+except (OSError, ValueError):
+    print("[跳过] 无法解析 traveler.json，未改动 preview")
+    sys.exit(0)
+if not isinstance(data, dict):
+    print("[跳过] traveler.json 格式异常，未改动 preview")
+    sys.exit(0)
+if "preview" in data:
+    print("[忽略] traveler.json 已有 preview 字段")
+    sys.exit(0)
+if not os.path.isfile(image):
+    print("[跳过] 未找到 layouts/traveler.png，未添加 preview")
+    sys.exit(0)
+data["preview"] = "layouts/traveler.png"
+tmp = layout + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+os.replace(tmp, layout)
+print("[安装] 已为 traveler.json 补全 preview 缩略图字段")
+PY
+  else
+    printf '%s\n' '[跳过] 未找到 python3，无法自动补全布局 preview 缩略图字段'
+  fi
 fi
 
 # OMP：只有检测到 CLI 或已有配置目录时才安装，避免在无关机器上创建配置树。

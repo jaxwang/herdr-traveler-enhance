@@ -84,9 +84,10 @@ sh install.sh --force
 3. 通过 CLI 或已有配置目录检测 OMP、Codex、Hermes，并安装对应主机桥接。
 4. **不要求**无界面主机安装 Herdr App 或 Traveler。
 5. 仅当同一机器还有 `herdr-app` 和 `layouts/traveler.json` 时安装 Space 规则；否则只跳过这个客户端组件。
-6. 备份将被覆盖的文件到 `$HERDR_APP_HOME/backups/traveler-enhance-<时间>-<PID>/`。
-7. 合并 Codex `hooks.json`，保留现有 hooks；重复安装不会重复注册。
-8. 检测 Hermes CLI 存在时启用 `traveler-enhance` 插件。
+6. 在该 GUI 客户端上，若上游 `traveler.json` 漏写根级 `preview` 字段，则补上（指向 `layouts/traveler.png`），让布局在设置里显示缩略图。若该字段已存在（包括上游未来的修复），则原样保留。需要 `python3`，否则跳过。
+7. 备份将被覆盖的文件到 `$HERDR_APP_HOME/backups/traveler-enhance-<时间>-<PID>/`。
+8. 合并 Codex `hooks.json`，保留现有 hooks；重复安装不会重复注册。
+9. 检测 Hermes CLI 存在时启用 `traveler-enhance` 插件。
 
 支持用环境变量覆盖安装路径：
 
