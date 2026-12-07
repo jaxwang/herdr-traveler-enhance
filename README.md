@@ -6,6 +6,8 @@
 
 Host-side HP/SP bridges for OMP, Codex, and Hermes, plus an optional client-side Space building mod for the **herdr-traveler** theme.
 
+It also fixes an upstream issue where the Traveler layout shows no thumbnail in the Herdr App layout settings: the installer adds the missing root `preview` field to `traveler.json` so the layout previews correctly.
+
 ## Deployment model
 
 Herdr has two separate programs:

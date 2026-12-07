@@ -6,6 +6,8 @@
 
 为 OMP、Codex、Hermes 提供主机侧 HP/SP 桥接，并为 **herdr-traveler** 主题提供可选的客户端 Space 建筑规则。
 
+同时修复了上游的一个问题：Traveler 布局在 Herdr App 布局设置页面不显示缩略图。安装脚本会为 `traveler.json` 补上缺失的根级 `preview` 字段，使布局设置中正常显示缩略图。
+
 ## 部署模型
 
 Herdr 由两个职责不同的程序组成：
