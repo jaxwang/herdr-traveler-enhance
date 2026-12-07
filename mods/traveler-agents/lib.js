@@ -199,8 +199,11 @@ export function parseCache(text) {
 }
 
 // 卡片上的「模型 · effort」一行：沒有模型就不顯示（effort 單獨出現沒有意義）。
+// traveler-enhance：模型名含 provider 前綴（如 ipv6-self-deploy/kimi-k3.1-pro）時只顯示斜槓後的最後一段。
 export function modelText(model, effort) {
-  const m = cleanModel(model);
+  if (typeof model !== "string") return null;
+  const base = model.includes("/") ? model.slice(model.lastIndexOf("/") + 1) : model;
+  const m = cleanModel(base);
   if (m === null) return null;
   const e = cleanModel(effort);
   return e === null ? m : `${m} · ${e}`;
