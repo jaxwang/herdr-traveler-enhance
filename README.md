@@ -65,7 +65,7 @@ The agent card shows a framed program tag beside the model name, above the HP/SP
 
 - Bright fixed colors stay legible on the dark Traveler theme and distinguish each agent.
 - Upstream treats Codex/OpenCode as "builders" with no HP/SP; this plugin overrides that so Codex, OMP, and Hermes show HP/SP from the bridges plus the model name. On conflict, the plugin wins.
-- The model name (`model · effort`) comes from the same HP/SP cache and sits to the right of the tag.
+- The model name (`model · effort`) comes from the same HP/SP cache and sits to the right of the tag. A provider prefix is stripped — only the part after the last `/` is shown, so `self-host/kimi-k3.1-pro` displays as `kimi-k3.1-pro`.
 - Portraits, sprites, and `jobs.json` still come from the theme; only `main.js`/`lib.js` are replaced on the current GUI client.
 
 ## Install

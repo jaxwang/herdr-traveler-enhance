@@ -65,7 +65,7 @@ OMP 仅由主会话写入，跳过 `OMPCODE=1` 的嵌套进程。Codex 使用官
 
 - 固定亮色在深色 Traveler 主题下清晰可辨，且每种智能体彼此区分。
 - 上游把 Codex/OpenCode 当作没有 HP/SP 的 “builder”；本插件覆盖该行为，让 Codex、OMP、Hermes 都显示来自桥接的 HP/SP 及模型名。冲突时以插件为准。
-- 模型名（`model · effort`）来自同一份 HP/SP 缓存，显示在标签右侧。
+- 模型名（`model · effort`）来自同一份 HP/SP 缓存，显示在标签右侧。含 provider 前缀时只取最后一个斜杠后的部分，例如 `self-host/kimi-k3.1-pro` 显示为 `kimi-k3.1-pro`。
 - 立绘、动图、`jobs.json` 仍由主题提供；只替换当前 GUI 客户端的 `main.js`/`lib.js`。
 
 ## 安装
