@@ -1,5 +1,5 @@
 #!/bin/sh
-# herdr-traveler-enhance 统一安装：Traveler Space 规则及检测到的智能体桥接。
+# herdr-traveler-enhance：在 hc 主机安装智能体桥接，在 GUI 客户端可选安装 Space 规则。
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -9,15 +9,24 @@ OMP_DIR=${OMP_AGENT_DIR:-"$HOME/.omp/agent"}
 CODEX_DIR=${CODEX_HOME:-"$HOME/.codex"}
 BACKUP="$APP_HOME/backups/traveler-enhance-$(date +%Y%m%d%H%M%S)-$$"
 PYTHON=$(command -v python3 || true)
+CLIENT=0
 
-printf '%s\n' 'herdr-traveler-enhance: 此插件需要 herdr-app，并且必须配合 herdr-traveler 主题使用。'
-if ! command -v herdr-app >/dev/null 2>&1; then
-  printf '%s\n' '错误：未检测到 herdr-app CLI。请先安装 Herdr App 并确保 herdr-app 在 PATH 中，再运行本安装器。' >&2
+# 智能体主机只需要 herdr-core；Herdr App GUI 和 Traveler 主题不必装在服务器上。
+if ! command -v hc >/dev/null 2>&1; then
+  printf '%s\n' '错误：未检测到 hc（herdr-core）。请先安装 hc；没有 hc，Herdr App 无法管理此机器上的终端和智能体。' >&2
   exit 1
 fi
-if [ ! -f "$APP_HOME/layouts/traveler.json" ]; then
-  printf '错误：未找到 %s/layouts/traveler.json。请先安装并启用 herdr-traveler 主题，再运行本安装器。\n' "$APP_HOME" >&2
-  exit 1
+printf '%s\n' '[检测] hc（herdr-core）：安装此机器上检测到的智能体桥接'
+
+# Space 是客户端 mod。只有本机同时存在 GUI 和主题时才安装，纯服务器正常跳过。
+if command -v herdr-app >/dev/null 2>&1; then
+  if [ -f "$APP_HOME/layouts/traveler.json" ]; then
+    CLIENT=1
+  else
+    printf '%s\n' '[跳过] 本机有 Herdr App，但未安装 herdr-traveler 主题；仅跳过客户端 Space 规则'
+  fi
+else
+  printf '%s\n' '[跳过] 本机无 Herdr App GUI（服务器属正常情况）；智能体 HP/SP 不需要 GUI 或主题'
 fi
 mkdir -p "$BACKUP"
 
@@ -29,11 +38,12 @@ backup_file() {
   fi
 }
 
-# Traveler Spaces：无 agent 用 mansion，有 agent 使用另外三种建筑。
-printf '%s\n' '[安装] Traveler Space 建筑规则'
-backup_file "$APP_HOME/mods/traveler-spaces/main.js" "$BACKUP/mods/traveler-spaces/main.js"
-mkdir -p "$APP_HOME/mods/traveler-spaces"
-cp "$ROOT/mods/traveler-spaces/main.js" "$APP_HOME/mods/traveler-spaces/main.js"
+if [ "$CLIENT" -eq 1 ]; then
+  printf '%s\n' '[安装] 当前 GUI 客户端的 Traveler Space 建筑规则'
+  backup_file "$APP_HOME/mods/traveler-spaces/main.js" "$BACKUP/mods/traveler-spaces/main.js"
+  mkdir -p "$APP_HOME/mods/traveler-spaces"
+  cp "$ROOT/mods/traveler-spaces/main.js" "$APP_HOME/mods/traveler-spaces/main.js"
+fi
 
 # OMP：只有检测到 CLI 或已有配置目录时才安装，避免在无关机器上创建配置树。
 if command -v omp >/dev/null 2>&1 || [ -d "$OMP_DIR" ]; then
@@ -81,10 +91,11 @@ else
   printf '%s\n' '[跳过] 未检测到 Hermes'
 fi
 
-if command -v herdr-app >/dev/null 2>&1; then
+if [ "$CLIENT" -eq 1 ]; then
   herdr-app check "$APP_HOME/mods/traveler-spaces"
+  printf '%s\n' 'Space 规则由当前 Herdr App 热加载；其他 GUI 客户端需分别安装此客户端组件。'
 fi
 
 printf 'herdr-traveler-enhance 安装完成。备份：%s\n' "$BACKUP"
-printf '%s\n' '生效：Space 规则由 Herdr 热加载；重启 OMP、Codex 和 Hermes。'
+printf '%s\n' '重启此机器上的 OMP、Codex 和 Hermes；连接的 Traveler 客户端可读取其 HP/SP 缓存。'
 printf '%s\n' 'Codex 首次安装或 hook 变化后，请在 Codex 中执行 /hooks，审查并信任 Traveler hook。'
