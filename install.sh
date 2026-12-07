@@ -77,6 +77,15 @@ if [ "$CLIENT" -eq 1 ]; then
   mkdir -p "$APP_HOME/mods/traveler-spaces"
   cp "$ROOT/mods/traveler-spaces/main.js" "$APP_HOME/mods/traveler-spaces/main.js"
 
+  # 角色卡片：亮色框线程序标签（codex/omp/hermes 等）+ 模型名 + HP/SP。
+  # 覆盖上游 traveler-agents 的 main.js/lib.js，codex 行为以插件为准；art/sprites/jobs.json 仍由主题提供。
+  printf '%s\n' '[安装] 当前 GUI 客户端的 Traveler 角色标签增强'
+  backup_file "$APP_HOME/mods/traveler-agents/main.js" "$BACKUP/mods/traveler-agents/main.js"
+  backup_file "$APP_HOME/mods/traveler-agents/lib.js" "$BACKUP/mods/traveler-agents/lib.js"
+  mkdir -p "$APP_HOME/mods/traveler-agents"
+  cp "$ROOT/mods/traveler-agents/main.js" "$APP_HOME/mods/traveler-agents/main.js"
+  cp "$ROOT/mods/traveler-agents/lib.js" "$APP_HOME/mods/traveler-agents/lib.js"
+
   # 上游 traveler.json 可能漏写根级 preview 字段，导致设置里布局无缩略图。
   # 仅在缺失且 traveler.png 存在时补上；已有该字段则忽略，兼容上游未来的修复。
   if [ -n "$PYTHON" ]; then

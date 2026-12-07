@@ -51,6 +51,23 @@ Only the main OMP session writes metrics; nested `OMPCODE=1` processes are skipp
 - Agent starts and exits are checked every 250 ms. Manual assignments in `places.json` take precedence.
 - Building artwork comes from herdr-traveler; this plugin replaces only `traveler-spaces/main.js` on the current GUI client.
 
+## Agent program tags
+
+The agent card shows a framed program tag beside the model name, above the HP/SP bars. This plugin extends the upstream `traveler-agents` mod (`main.js` + `lib.js`) so the tag, model name, and HP/SP bars appear for every supported agent:
+
+| `app` (OSC 7501) | Tag | Frame color |
+| --- | --- | --- |
+| `claude-code` | Claude | gold `#e5c07b` |
+| `codex` | Codex | purple `#c084fc` |
+| `opencode` | OpenCode | cyan `#22d3ee` |
+| `omp` | OMP | green `#4ade80` |
+| `hermes` | Hermes | orange `#fb923c` |
+
+- Bright fixed colors stay legible on the dark Traveler theme and distinguish each agent.
+- Upstream treats Codex/OpenCode as "builders" with no HP/SP; this plugin overrides that so Codex, OMP, and Hermes show HP/SP from the bridges plus the model name. On conflict, the plugin wins.
+- The model name (`model · effort`) comes from the same HP/SP cache and sits to the right of the tag.
+- Portraits, sprites, and `jobs.json` still come from the theme; only `main.js`/`lib.js` are replaced on the current GUI client.
+
 ## Install
 
 Clone the complete repository on each machine where a component is needed, then run from a Herdr-managed terminal:
@@ -83,7 +100,7 @@ The installer:
 2. Applies the managed-terminal guardrail unless `--force` is explicit.
 3. Detects OMP, Codex, and Hermes through their CLIs or existing configuration directories and installs their host bridges.
 4. Does **not** require Herdr App or Traveler on a headless host.
-5. Installs Space rules only when the same machine also has `herdr-app` and `layouts/traveler.json`; otherwise it skips only that client component.
+5. Installs the client-side Space rules and agent-tag enhancement only when the same machine also has `herdr-app` and `layouts/traveler.json`; otherwise it skips only those client components.
 6. On that GUI client, adds the root `preview` field to `traveler.json` (pointing to `layouts/traveler.png`) when the upstream layout omits it, so the layout shows a thumbnail in Settings. If the field already exists — including a future upstream fix — it is left untouched. Requires `python3`; skipped otherwise.
 7. Backs up replaced files to `$HERDR_APP_HOME/backups/traveler-enhance-<timestamp>-<PID>/`.
 8. Merges Codex `hooks.json` without removing existing hooks. Repeated installs do not duplicate the hook.
@@ -129,8 +146,9 @@ If an agent has only this README text but not the repository files, it must obta
 ```sh
 sh -n install.sh
 python3 -m py_compile codex/traveler_vitals.py codex/install.py hermes/__init__.py
-# Only on a GUI client where Space rules were installed:
+# Only on a GUI client where the client components were installed:
 herdr-app check "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/traveler-spaces"
+herdr-app check "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/traveler-agents"
 ```
 
 Restore replaced files from the backup directory printed by the installer. For Codex, remove only the Traveler `Stop` group; preserve all other hooks. Restart the affected agents after restoration. To remove Space customization, restore the client-side `traveler-spaces/main.js` backup.
@@ -140,6 +158,7 @@ Restore replaced files from the backup directory printed by the installer. For C
 ```text
 install.sh                  hc host detection and optional GUI client installation
 mods/traveler-spaces/       Client-side Space building assignment rules
+mods/traveler-agents/       Client-side agent program tags, model name, and HP/SP bars
 omp/traveler-hp.ts          OMP host HP/SP extension
 codex/traveler_vitals.py    Codex host Stop hook and cache writer
 codex/install.py            Idempotent Codex hooks.json merger

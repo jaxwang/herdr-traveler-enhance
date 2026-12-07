@@ -51,6 +51,23 @@ OMP 仅由主会话写入，跳过 `OMPCODE=1` 的嵌套进程。Codex 使用官
 - 每 250ms 检查智能体启动/退出并刷新图标；`places.json` 的手动指定优先。
 - 建筑图片由 herdr-traveler 主题提供，本插件只替换当前 GUI 客户端的 `traveler-spaces/main.js`。
 
+## 角色程序标签
+
+角色卡片在 HP/SP 条上方显示一个框线程序标签，右侧紧挨模型名。本插件增强上游 `traveler-agents` mod（`main.js` + `lib.js`），让所有受支持的智能体都显示标签、模型名和 HP/SP 条：
+
+| `app`（OSC 7501） | 标签 | 框线颜色 |
+| --- | --- | --- |
+| `claude-code` | Claude | 金 `#e5c07b` |
+| `codex` | Codex | 紫 `#c084fc` |
+| `opencode` | OpenCode | 青 `#22d3ee` |
+| `omp` | OMP | 绿 `#4ade80` |
+| `hermes` | Hermes | 橙 `#fb923c` |
+
+- 固定亮色在深色 Traveler 主题下清晰可辨，且每种智能体彼此区分。
+- 上游把 Codex/OpenCode 当作没有 HP/SP 的 “builder”；本插件覆盖该行为，让 Codex、OMP、Hermes 都显示来自桥接的 HP/SP 及模型名。冲突时以插件为准。
+- 模型名（`model · effort`）来自同一份 HP/SP 缓存，显示在标签右侧。
+- 立绘、动图、`jobs.json` 仍由主题提供；只替换当前 GUI 客户端的 `main.js`/`lib.js`。
+
 ## 安装
 
 在需要组件的每台机器上克隆完整仓库，并从 Herdr 管理的终端执行：
@@ -83,7 +100,7 @@ sh install.sh --force
 2. 未显式指定 `--force` 时，检查 Herdr 托管终端上下文。
 3. 通过 CLI 或已有配置目录检测 OMP、Codex、Hermes，并安装对应主机桥接。
 4. **不要求**无界面主机安装 Herdr App 或 Traveler。
-5. 仅当同一机器还有 `herdr-app` 和 `layouts/traveler.json` 时安装 Space 规则；否则只跳过这个客户端组件。
+5. 仅当同一机器还有 `herdr-app` 和 `layouts/traveler.json` 时安装客户端 Space 规则与角色标签增强；否则只跳过这些客户端组件。
 6. 在该 GUI 客户端上，若上游 `traveler.json` 漏写根级 `preview` 字段，则补上（指向 `layouts/traveler.png`），让布局在设置里显示缩略图。若该字段已存在（包括上游未来的修复），则原样保留。需要 `python3`，否则跳过。
 7. 备份将被覆盖的文件到 `$HERDR_APP_HOME/backups/traveler-enhance-<时间>-<PID>/`。
 8. 合并 Codex `hooks.json`，保留现有 hooks；重复安装不会重复注册。
@@ -129,8 +146,9 @@ Codex 需要 Python 3.11 或更新版本。OMP 和 Hermes 桥接分别使用各�
 ```sh
 sh -n install.sh
 python3 -m py_compile codex/traveler_vitals.py codex/install.py hermes/__init__.py
-# 仅在安装了 Space 规则的 GUI 客户端执行：
+# 仅在安装了客户端组件的 GUI 客户端执行：
 herdr-app check "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/traveler-spaces"
+herdr-app check "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/traveler-agents"
 ```
 
 卸载时，从安装器输出的备份目录恢复对应文件。Codex 只删除新增的 Traveler `Stop` group，保留其他 hooks。恢复后重启相关智能体。移除 Space 定制时，恢复客户端的 `traveler-spaces/main.js` 备份。
@@ -140,6 +158,7 @@ herdr-app check "${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/traveler-spaces
 ```text
 install.sh                  hc 主机检测与可选 GUI 客户端安装
 mods/traveler-spaces/       客户端 Space 建筑分配规则
+mods/traveler-agents/       客户端角色程序标签、模型名与 HP/SP 条
 omp/traveler-hp.ts          OMP 主机 HP/SP 扩展
 codex/traveler_vitals.py    Codex 主机 Stop hook 与缓存写入
 codex/install.py            幂等合并 Codex hooks.json
