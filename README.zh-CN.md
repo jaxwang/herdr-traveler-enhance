@@ -53,7 +53,7 @@ OMP 仅由主会话写入，跳过 `OMPCODE=1` 的嵌套进程。Codex 使用官
 
 ## 安装
 
-在需要组件的每台机器上克隆完整仓库并执行：
+在需要组件的每台机器上克隆完整仓库，并从 Herdr 管理的终端执行：
 
 ```sh
 git clone https://github.com/jaxwang/herdr-traveler-enhance.git
@@ -61,15 +61,32 @@ cd herdr-traveler-enhance
 sh install.sh
 ```
 
+默认要求以下安装上下文：
+
+- `hc` 位于 `PATH`。
+- `HC_TERMINAL_ID` 非空。
+- `hc get "$HC_TERMINAL_ID" --json` 显示终端为 `live`，且具有非空的 `herdr.space` 和 `herdr.tab` 标签。
+
+Herdr App 中本地 Space 和远程 Machine 的终端都支持这种检测。它只是安装防误操作检查，**不是身份认证**：标签可以手动添加，因此不能证明终端一定由 GUI 创建。
+
+如果明确需要通过普通 SSH、CI 或配置管理工具安装，可只跳过这个入口检查：
+
+```sh
+sh install.sh --force
+```
+
+`--force` 不会跳过 `hc` 依赖，也不改变组件检测。帮助命令为 `sh install.sh --help`。
+
 安装器会：
 
-1. 要求 `hc` 位于 `PATH`；没有 herdr-core，Herdr App 无法管理此机器的终端和智能体。
-2. 通过 CLI 或已有配置目录检测 OMP、Codex、Hermes，并安装对应主机桥接。
-3. **不要求**无界面主机安装 Herdr App 或 Traveler。
-4. 仅当同一机器还有 `herdr-app` 和 `layouts/traveler.json` 时安装 Space 规则；否则只跳过这个客户端组件。
-5. 备份将被覆盖的文件到 `$HERDR_APP_HOME/backups/traveler-enhance-<时间>-<PID>/`。
-6. 合并 Codex `hooks.json`，保留现有 hooks；重复安装不会重复注册。
-7. 检测 Hermes CLI 存在时启用 `traveler-enhance` 插件。
+1. 要求 `hc`；没有 herdr-core，Herdr App 无法管理此机器的终端和智能体。
+2. 未显式指定 `--force` 时，检查 Herdr 托管终端上下文。
+3. 通过 CLI 或已有配置目录检测 OMP、Codex、Hermes，并安装对应主机桥接。
+4. **不要求**无界面主机安装 Herdr App 或 Traveler。
+5. 仅当同一机器还有 `herdr-app` 和 `layouts/traveler.json` 时安装 Space 规则；否则只跳过这个客户端组件。
+6. 备份将被覆盖的文件到 `$HERDR_APP_HOME/backups/traveler-enhance-<时间>-<PID>/`。
+7. 合并 Codex `hooks.json`，保留现有 hooks；重复安装不会重复注册。
+8. 检测 Hermes CLI 存在时启用 `traveler-enhance` 插件。
 
 支持用环境变量覆盖安装路径：
 
@@ -90,10 +107,11 @@ Codex 需要 Python 3.11 或更新版本。OMP 和 Hermes 桥接分别使用各�
 1. 进入本 README 所在目录，确认 `install.sh`、`mods/`、`omp/`、`codex/`、`hermes/` 均存在。
 2. 告知用户：**“智能体主机需要 hc，不需要 Herdr App 或 Traveler；Space 图标规则额外要求每个 GUI 客户端安装 Herdr App 和 Traveler。”**
 3. 确认 `command -v hc` 成功。失败则停止并说明缺少 herdr-core。
-4. 将 Herdr App 和 `${HERDR_APP_HOME:-~/.config/herdr-app}/layouts/traveler.json` 视为可选客户端条件；缺失时只跳过 Space 规则，不影响主机桥接。
-5. 执行 `sh ./install.sh`，不要只复制某一个桥接文件。安装器会自动检测并备份。
-6. 检查命令退出状态及输出中的已安装/跳过列表；失败时报告具体错误，不要伪造成功。
-7. 按下一节说明处理重启和 Codex hook 信任。
+4. 默认检查上述 Herdr 终端上下文。如果明确要在 Herdr 之外安装，应显式使用 `--force`，不要伪造标签。
+5. 将 Herdr App 和 `${HERDR_APP_HOME:-~/.config/herdr-app}/layouts/traveler.json` 视为可选客户端条件；缺失时只跳过 Space 规则，不影响主机桥接。
+6. 执行 `sh ./install.sh`；仅在明确的非 Herdr 安装场景使用 `sh ./install.sh --force`。不要只复制某一个桥接文件，安装器会自动检测并备份。
+7. 检查命令退出状态及输出中的已安装/跳过列表；失败时报告具体错误，不要伪造成功。
+8. 按下一节说明处理重启和 Codex hook 信任。
 
 如果智能体只拿到 README 文本而没有项目文件，应先获取完整项目，不能凭 README 重新生成桥接代码。
 

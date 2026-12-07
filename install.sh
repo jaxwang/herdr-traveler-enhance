@@ -10,13 +10,46 @@ CODEX_DIR=${CODEX_HOME:-"$HOME/.codex"}
 BACKUP="$APP_HOME/backups/traveler-enhance-$(date +%Y%m%d%H%M%S)-$$"
 PYTHON=$(command -v python3 || true)
 CLIENT=0
+FORCE=0
+
+usage() {
+  printf '%s\n' '用法：sh install.sh [--force]' '默认要求从 Herdr 管理的本地或远程 Machine 终端运行；--force 仅跳过终端入口检查。'
+}
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --force) FORCE=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf '未知参数：%s\n' "$1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
 
 # 智能体主机只需要 herdr-core；Herdr App GUI 和 Traveler 主题不必装在服务器上。
 if ! command -v hc >/dev/null 2>&1; then
   printf '%s\n' '错误：未检测到 hc（herdr-core）。请先安装 hc；没有 hc，Herdr App 无法管理此机器上的终端和智能体。' >&2
   exit 1
 fi
-printf '%s\n' '[检测] hc（herdr-core）：安装此机器上检测到的智能体桥接'
+if [ "$FORCE" -eq 1 ]; then
+  printf '%s\n' '[跳过] --force：跳过 Herdr 托管终端入口检查，但不会跳过 hc 依赖'
+else
+  # HC_TERMINAL_ID 证明是 hc 终端；Space/Tab 标签进一步确认 Herdr 托管上下文。
+  # 标签可手动添加，这只是安装防误操作检查，不是 GUI 身份认证。
+  MANAGED=0
+  TERMINAL_INFO=
+  if [ -n "${HC_TERMINAL_ID:-}" ]; then
+    TERMINAL_INFO=$(hc get "$HC_TERMINAL_ID" --json 2>/dev/null || true)
+  fi
+  if printf '%s' "$TERMINAL_INFO" | grep -Eq '"state"[[:space:]]*:[[:space:]]*"live"' \
+    && printf '%s' "$TERMINAL_INFO" | grep -Eq '"herdr\.space"[[:space:]]*:[[:space:]]*"[^"]+"' \
+    && printf '%s' "$TERMINAL_INFO" | grep -Eq '"herdr\.tab"[[:space:]]*:[[:space:]]*"[^"]+"'; then
+    MANAGED=1
+  fi
+  if [ "$MANAGED" -ne 1 ]; then
+    printf '%s\n' '错误：未检测到 Herdr 管理的终端上下文。' '请从 Herdr App 的本地 Space 或远程 Machine 终端运行；SSH/CI 可显式使用 sh install.sh --force。' >&2
+    exit 1
+  fi
+  printf '%s\n' '[检测] Herdr 托管终端：安装此机器上检测到的智能体桥接'
+fi
 
 # Space 是客户端 mod。只有本机同时存在 GUI 和主题时才安装，纯服务器正常跳过。
 if command -v herdr-app >/dev/null 2>&1; then

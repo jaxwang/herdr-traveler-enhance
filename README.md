@@ -53,7 +53,7 @@ Only the main OMP session writes metrics; nested `OMPCODE=1` processes are skipp
 
 ## Install
 
-Clone the complete repository on each machine where a component is needed, then run:
+Clone the complete repository on each machine where a component is needed, then run from a Herdr-managed terminal:
 
 ```sh
 git clone https://github.com/jaxwang/herdr-traveler-enhance.git
@@ -61,15 +61,32 @@ cd herdr-traveler-enhance
 sh install.sh
 ```
 
+By default, the installer requires all of the following installation context:
+
+- `hc` on `PATH`.
+- A non-empty `HC_TERMINAL_ID`.
+- `hc get "$HC_TERMINAL_ID" --json` reporting a live terminal with non-empty `herdr.space` and `herdr.tab` labels.
+
+This supports terminals in both local Spaces and remote Machines shown by Herdr App. It is an installation guardrail, **not authentication**: labels can be added manually, so the check cannot prove that a GUI created the terminal.
+
+For intentional installation from ordinary SSH, CI, or configuration management, explicitly bypass only this entry check:
+
+```sh
+sh install.sh --force
+```
+
+`--force` does not bypass the `hc` dependency or change component detection. Run `sh install.sh --help` for usage.
+
 The installer:
 
-1. Requires `hc` on `PATH`; without herdr-core, Herdr App cannot manage the machine's terminals or agents.
-2. Detects OMP, Codex, and Hermes through their CLIs or existing configuration directories and installs their host bridges.
-3. Does **not** require Herdr App or Traveler on a headless host.
-4. Installs Space rules only when the same machine also has `herdr-app` and `layouts/traveler.json`; otherwise it skips only that client component.
-5. Backs up replaced files to `$HERDR_APP_HOME/backups/traveler-enhance-<timestamp>-<PID>/`.
-6. Merges Codex `hooks.json` without removing existing hooks. Repeated installs do not duplicate the hook.
-7. Enables the Hermes `traveler-enhance` plugin when the Hermes CLI is available.
+1. Requires `hc`; without herdr-core, Herdr App cannot manage the machine's terminals or agents.
+2. Applies the managed-terminal guardrail unless `--force` is explicit.
+3. Detects OMP, Codex, and Hermes through their CLIs or existing configuration directories and installs their host bridges.
+4. Does **not** require Herdr App or Traveler on a headless host.
+5. Installs Space rules only when the same machine also has `herdr-app` and `layouts/traveler.json`; otherwise it skips only that client component.
+6. Backs up replaced files to `$HERDR_APP_HOME/backups/traveler-enhance-<timestamp>-<PID>/`.
+7. Merges Codex `hooks.json` without removing existing hooks. Repeated installs do not duplicate the hook.
+8. Enables the Hermes `traveler-enhance` plugin when the Hermes CLI is available.
 
 Override installation paths with environment variables when needed:
 
@@ -90,10 +107,11 @@ An agent reading this README with access to the complete repository can install 
 1. Enter this README's directory and verify that `install.sh`, `mods/`, `omp/`, `codex/`, and `hermes/` exist.
 2. Tell the user: **“Agent hosts need hc, not Herdr App or Traveler. Space icon rules additionally require Herdr App and Traveler on each GUI client.”**
 3. Require `command -v hc` to succeed. If it fails, stop and identify herdr-core as the missing prerequisite.
-4. Treat Herdr App and `${HERDR_APP_HOME:-~/.config/herdr-app}/layouts/traveler.json` as optional client-side prerequisites. Their absence skips Space rules, not host bridges.
-5. Run `sh ./install.sh`. Do not copy only one bridge manually; the installer handles detection and backups.
-6. Check the exit status and installed/skipped list. Report the actual error on failure.
-7. Follow the activation steps below, including Codex hook trust.
+4. By default, require the Herdr terminal context described above. If installation is intentionally running outside Herdr, use `--force` explicitly rather than fabricating labels.
+5. Treat Herdr App and `${HERDR_APP_HOME:-~/.config/herdr-app}/layouts/traveler.json` as optional client-side prerequisites. Their absence skips Space rules, not host bridges.
+6. Run `sh ./install.sh`, or `sh ./install.sh --force` only for the intentional non-Herdr case. Do not copy only one bridge manually; the installer handles detection and backups.
+7. Check the exit status and installed/skipped list. Report the actual error on failure.
+8. Follow the activation steps below, including Codex hook trust.
 
 If an agent has only this README text but not the repository files, it must obtain the complete repository first rather than recreating the bridges from the documentation.
 
