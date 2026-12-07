@@ -2,6 +2,8 @@
 
 **English | [简体中文](README.zh-CN.md)**
 
+> Based on the [herdr-traveler](https://github.com/franky5440-afk/herdr-traveler) theme by franky5440-afk.
+
 Host-side HP/SP bridges for OMP, Codex, and Hermes, plus an optional client-side Space building mod for the **herdr-traveler** theme.
 
 ## Deployment model

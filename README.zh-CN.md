@@ -2,6 +2,8 @@
 
 **[English](README.md) | 简体中文**
 
+> 基于 franky5440-afk 的 [herdr-traveler](https://github.com/franky5440-afk/herdr-traveler) 主题。
+
 为 OMP、Codex、Hermes 提供主机侧 HP/SP 桥接，并为 **herdr-traveler** 主题提供可选的客户端 Space 建筑规则。
 
 ## 部署模型
