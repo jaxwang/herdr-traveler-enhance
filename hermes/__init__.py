@@ -18,6 +18,9 @@ _children: dict[str, str] = {}
 _term_of: dict[str, str] = {}
 _waiting: dict[str, int] = {}
 _last: dict[str, str] = {}
+# 每个终端的轮次开关：False 表示本轮已结束，之后的内部后台工作（Hermes 的自我回顾 fork
+# 复用同一 session_id 触发 pre_llm_call/pre_tool_call）不应再把角色卡片刷回 working。
+_turn_open: dict[str, bool] = {}
 
 
 def _terminal(kwargs):
@@ -93,23 +96,58 @@ def _interactive(kwargs):
 def _session_start(**kwargs):
     term = _terminal(kwargs)
     if term:
+        # 新会话/重置开始新一轮：重新打开轮次开关。
+        _turn_open[term] = True
         _report(term, "idle")
 
 
 def _working(**kwargs):
+    """pre_llm_call / pre_api_request：轮次开始或轮次内的模型调用。
+
+    轮次已结束（_turn_open is False）后，Hermes 的自我回顾 fork 复用同一
+    session_id 也会触发这两个钩子；它们属于内部后台工作，不能把角色卡片
+    刷回 working，否则智能体输出完后卡片一直停留在 working 动画。"""
     if not _interactive(kwargs):
         return
     sid = kwargs.get("session_id")
     if sid in _children:
         return
     term = _terminal(kwargs)
-    if term and not _waiting.get(term):
+    if not term:
+        return
+    if _turn_open.get(term) is False:
+        return
+    _turn_open[term] = True
+    # blocked 等待用户时不刷回 working（与官方 pixel-hq-status 行为一致）。
+    if not _waiting.get(term) and _last.get(term) != "blocked":
         _report(term, "working")
+
+
+def _tool_work(**kwargs):
+    """pre_tool_call：用户轮次内的工具调用是最可靠的"正在工作"信号。
+
+    即使插件在轮次中途才加载（错过 pre_llm_call），真实工具调用也应重新
+    打开轮次并点亮卡片；只有轮次明确结束后的后台回顾才应被 _working 忽略。"""
+    if not _interactive(kwargs):
+        return
+    sid = kwargs.get("session_id")
+    if sid in _children:
+        return
+    term = _terminal(kwargs)
+    if not term:
+        return
+    _turn_open[term] = True
+    # blocked 等待用户时不刷回 working（与官方 pixel-hq-status 行为一致）。
+    if _waiting.get(term) or _last.get(term) == "blocked":
+        return
+    _report(term, "working")
 
 
 def _idle(**kwargs):
     term = _terminal(kwargs)
     if term:
+        # 本轮结束：关闭轮次开关，之后的内部后台工作不再点亮卡片。
+        _turn_open[term] = False
         _waiting[term] = 0
         _report(term, "idle")
 
@@ -231,5 +269,5 @@ def register(ctx):
     ctx.register_hook("on_human_input_request", _ask)
     ctx.register_hook("on_human_input_resolved", _answered)
     ctx.register_hook("subagent_start", _subagent)
-    ctx.register_hook("pre_tool_call", _working)
+    ctx.register_hook("pre_tool_call", _tool_work)
     ctx.register_hook("post_api_request", _api_done)
